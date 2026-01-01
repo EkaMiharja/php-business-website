@@ -1,0 +1,8 @@
+-- Tabel untuk Alumni
+CREATE TABLE alumni (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    photo VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    job VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

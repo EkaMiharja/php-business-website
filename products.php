@@ -4,14 +4,28 @@ include 'config.php';
 // Create a new Database instance
 $query = new Database();
 
-// Fetch categories, products, and product images from the database
+// Get categories
 $categories = $query->select('category');
-$products = $query->select('products');
-$product_images = $query->select('product_images');
+
+// Fetch all products with JOIN to get first image
+$sql = "SELECT p.id, p.category_id, p.product_name, p.description, 
+               (SELECT image_url FROM product_images WHERE product_id = p.id LIMIT 1) as image_url
+        FROM products p
+        ORDER BY p.id DESC";
+$result = $query->executeQuery($sql);
+$all_products = $result->fetch_all(MYSQLI_ASSOC);
+
+// If query failed
+if (!$all_products) {
+    $all_products = [];
+}
 
 // Group products by their category ID
 $grouped_products = [];
-foreach ($products as $product) {
+foreach ($all_products as $product) {
+  if (!isset($grouped_products[$product['category_id']])) {
+    $grouped_products[$product['category_id']] = [];
+  }
   $grouped_products[$product['category_id']][] = $product;
 }
 ?>
@@ -22,7 +36,7 @@ foreach ($products as $product) {
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Products</title>
+  <title>Structure</title>
   <meta name="description" content="Product listings and details">
   <meta name="keywords" content="products, online store, shopping">
   <link href="favicon.ico" rel="icon">
@@ -50,10 +64,10 @@ foreach ($products as $product) {
         <nav class="breadcrumbs">
           <ol>
             <li><a href="./">Home</a></li>
-            <li class="current">Products</li>
+            <li class="current">structure</li>
           </ol>
         </nav>
-        <h1>Products</h1>
+        <h1>Structure</h1>
       </div>
     </div><!-- End Page Title -->
 
@@ -77,16 +91,11 @@ foreach ($products as $product) {
                   <div class="portfolio-content h-100">
                     <a href="product-details.php?id=<?= $product['id'] ?>">
                       <?php
-                      $image_url = '';
-                      // Fetch the image URL for the current product
-                      foreach ($product_images as $image) {
-                        if ($image['product_id'] == $product['id']) {
-                          $image_url = $image['image_url'];
-                          break;
-                        }
-                      }
+                      // Use image_url from the query result
+                      $image_url = !empty($product['image_url']) ? $product['image_url'] : 'default.jpg';
                       ?>
-                      <img src="assets/img/product/<?= $image_url ?>" class="img-fluid" alt="<?= $product['product_name'] ?>">
+                      <img src="assets/img/product/<?= $image_url ?>" class="img-fluid" alt="<?= $product['product_name'] ?>" 
+                           onerror="this.src='assets/img/product/default.jpg'">
                       <div class="portfolio-info">
                         <h4><?= $product['product_name'] ?></h4>
                         <p><?= $product['description'] ?></p>

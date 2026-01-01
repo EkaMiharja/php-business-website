@@ -11,12 +11,29 @@
   /* Default color used for the majority of the text content across the entire website */
   --heading-color: #545454;
   /* Color for headings, subheadings and title throughout the website */
-  --accent-color: #e96b56;
+  --accent-color: #0342F9;
   /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
   --surface-color: #ffffff;
   /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
   --contrast-color: #ffffff;
   /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
+}
+
+/* Dark mode overrides */
+body.dark-mode {
+  --background-color: #0f1217;
+  --default-color: #e1e5ee;
+  --heading-color: #f5f7fb;
+  --accent-color: #0342F9;
+  --surface-color: #161b23;
+  --contrast-color: #ffffff;
+
+  --nav-color: #e1e5ee;
+  --nav-hover-color: #0342F9;
+  --nav-mobile-background-color: #121722;
+  --nav-dropdown-background-color: #161b23;
+  --nav-dropdown-color: #e1e5ee;
+  --nav-dropdown-hover-color: #0342F9;
 }
 
 /* Nav Menu Colors - The following color variables are used specifically for the navigation menu. They are separate from the global colors to allow for more customization options */
@@ -52,6 +69,71 @@ textarea {
   --heading-color: #ffffff;
   --surface-color: #565656;
   --contrast-color: #ffffff;
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-color);
+  color: var(--default-color);
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 70%);
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.theme-toggle:hover {
+  background: color-mix(in srgb, var(--accent-color), transparent 85%);
+  color: var(--heading-color);
+  border-color: color-mix(in srgb, var(--accent-color), transparent 60%);
+}
+
+.theme-toggle:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent-color), transparent 50%);
+  outline-offset: 2px;
+}
+
+.theme-toggle i {
+  font-size: 16px;
+}
+
+.navmenu ul li button.theme-toggle {
+  border: none;
+  background: var(--surface-color);
+}
+
+.theme-toggle-header {
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+/* Mobile positioning for theme toggle (now outside navmenu) */
+@media (max-width: 991px) {
+  .theme-toggle-header {
+    margin-left: 8px;
+    margin-right: 8px;
+    margin-top: 0px;
+  }
+}
+
+/* Align navmenu to right and tidy spacing */
+.branding .container {
+  gap: 12px;
+}
+
+.navmenu {
+  margin-left: auto;
+}
+
+@media (max-width: 991px) {
+  .navmenu {
+    margin-left: auto;
+  }
 }
 
 /* Smooth scroll */
@@ -275,7 +357,7 @@ h6 {
   .navmenu li:hover>a,
   .navmenu .active,
   .navmenu .active:focus {
-    color: var(--nav-hover-color);
+    color: var(--accent-color);
   }
 
   .navmenu .dropdown ul {
@@ -312,7 +394,7 @@ h6 {
   .navmenu .dropdown ul a:hover,
   .navmenu .dropdown ul .active:hover,
   .navmenu .dropdown ul li:hover>a {
-    color: var(--nav-dropdown-hover-color);
+    color: var(--accent-color);
   }
 
   .navmenu .dropdown:hover>ul {
@@ -355,10 +437,12 @@ h6 {
     display: none;
     list-style: none;
     position: absolute;
-    inset: 60px 20px 20px 20px;
-    padding: 10px 0;
+    inset: 60px 20px 20px auto;
+    width: 280px;
+    max-width: 320px;
+    padding: 14px 0;
     margin: 0;
-    border-radius: 6px;
+    border-radius: 8px;
     background-color: var(--nav-mobile-background-color);
     border: 1px solid color-mix(in srgb, var(--default-color), transparent 90%);
     box-shadow: none;
@@ -379,6 +463,14 @@ h6 {
     justify-content: space-between;
     white-space: nowrap;
     transition: 0.3s;
+  }
+
+  /* Align Admin Login link with other mobile nav items */
+  .navmenu a.admin-login-btn,
+  .navmenu a.admin-login-btn:focus {
+    padding: 10px 20px !important;
+    margin: 0;
+    width: 100%;
   }
 
   .navmenu a i,
@@ -405,7 +497,7 @@ h6 {
   .navmenu a:hover,
   .navmenu .active,
   .navmenu .active:focus {
-    color: var(--nav-dropdown-hover-color);
+    color: var(--accent-color);
   }
 
   .navmenu .active i,
@@ -817,6 +909,32 @@ section,
   z-index: 3;
 }
 
+@media (max-width: 768px) {
+  .hero .carousel-container {
+    inset: 60px 18px 32px 18px;
+    align-items: center;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .hero h2,
+  .hero p {
+    max-width: 92%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero .carousel-item h2 {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+
+  .hero .carousel-item p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
 .hero .carousel-item h2 {
   margin-bottom: 30px;
   font-size: 48px;
@@ -896,6 +1014,40 @@ section,
   color: var(--default-color);
   font-size: 48px;
   line-height: 1;
+}
+
+/* Desktop: keep arrows, hide dots */
+#hero-carousel .carousel-indicators {
+  display: none;
+}
+
+/* Mobile: hide arrows, show dots, tighten bottom spacing */
+@media (max-width: 768px) {
+  .hero .carousel-control-prev,
+  .hero .carousel-control-next {
+    display: none;
+  }
+
+  #hero-carousel .carousel-indicators {
+    display: flex;
+    position: absolute;
+    bottom: 18px;
+    z-index: 4;
+  }
+
+  #hero-carousel .carousel-indicators [data-bs-target] {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--default-color), transparent 30%);
+    border: 1px solid color-mix(in srgb, var(--default-color), transparent 10%);
+    margin: 0 5px;
+  }
+
+  #hero-carousel .carousel-indicators .active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+  }
 }
 
 .hero .carousel-indicators li {
@@ -1036,18 +1188,54 @@ section,
 .about .content ul {
   list-style: none;
   padding: 0;
+  margin: 20px 0;
+  max-width: 600px;
 }
 
 .about .content ul li {
-  padding: 10px 0 0 0;
+  padding: 12px 16px;
+  margin-bottom: 12px;
   display: flex;
+  align-items: center;
+  background-color: var(--accent-color);
+  border-radius: 8px;
+  transition: all 0.4s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+  color: #ffffff;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.about .content ul li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.6s ease;
+}
+
+.about .content ul li:hover {
+  background-color: var(--accent-color);
+  transform: translateX(8px) translateY(-3px);
+  box-shadow: 0 8px 20px rgba(126, 144, 197, 0.3);
+}
+
+.about .content ul li:hover::before {
+  left: 100%;
 }
 
 .about .content ul i {
-  color: var(--accent-color);
-  margin-right: 0.5rem;
+  color: transparent;
+  margin-right: 0;
   line-height: 1.2;
   font-size: 1.25rem;
+  display: none;
 }
 
 .about .content p:last-child {
@@ -2476,4 +2664,248 @@ section,
   padding-left: 5px;
   color: color-mix(in srgb, var(--default-color), transparent 60%);
   font-size: 14px;
+}
+
+/* Admin Login Button Styling - Desktop pill */
+.admin-login-btn {
+  display: inline-block;
+  padding: 10px 22px !important;
+  background: var(--accent-color);
+  color: #ffffff !important;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none !important;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px #7e90c5;
+  margin-left: 12px;
+  border: none;
+}
+
+.admin-login-btn:hover {
+  background: color-mix(in srgb, var(--accent-color), #fff 12%);
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px #7e90c5;
+}
+
+.admin-login-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 10px #7e90c5;
+}
+
+/* Admin Login Button Mobile/Tablet: follow nav list (no pill) */
+@media (max-width: 1199px) {
+  .admin-login-btn {
+    display: block;
+    background: transparent !important;
+    color: var(--nav-dropdown-color) !important;
+    box-shadow: none !important;
+    border-radius: 0;
+    padding: 10px 20px !important;
+    margin: 0;
+    width: 100%;
+    font-weight: 600;
+    font-size: 17px;
+  }
+
+  .admin-login-btn:hover,
+  .admin-login-btn:active {
+    background: transparent !important;
+    color: var(--accent-color) !important;
+    transform: none;
+    box-shadow: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-login-btn {
+    padding: 10px 20px !important;
+    font-size: 16px;
+    width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .admin-login-btn {
+    font-size: 17px;
+  }
+}
+
+/* Vision & Mission Section Styles */
+.vision-mission {
+  padding: 60px 0;
+  background: var(--background-color);
+}
+
+.vision-mission .section-title {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.vision-mission .section-title h2 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--heading-color);
+  margin-bottom: 10px;
+}
+
+.vision-mission .section-title p {
+  font-size: 1.1rem;
+  color: var(--default-color);
+  opacity: 0.8;
+}
+
+.vision-mission-card {
+  background: var(--surface-color);
+  border: 2px solid #D9E5FD;
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px #D9E5FD;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vision-mission-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: #D9E5FD;
+  transition: left 0.5s ease;
+  pointer-events: none;
+}
+
+.vision-mission-card:hover::before {
+  left: 100%;
+}
+
+.vision-mission-card:hover {
+  transform: translateY(-10px) scale(1.02);
+  border-color: var(--accent-color);
+  box-shadow: 0 10px 30px #D9E5FD;
+}
+
+.vision-mission-icon {
+  font-size: 3rem;
+  color: var(--accent-color);
+  margin-bottom: 20px;
+  transition: all 0.3s ease;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #D9E5FD;
+}
+
+.vision-mission-card:hover .vision-mission-icon {
+  color: var(--accent-color);
+  background: #D9E5FD;
+  transform: rotate(10deg) scale(1.1);
+}
+
+.vision-mission-card h4 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--heading-color);
+  margin-bottom: 15px;
+  transition: color 0.3s ease;
+}
+
+.vision-mission-card:hover h4 {
+  color: var(--accent-color);
+}
+
+.vision-mission-card p {
+  color: var(--default-color);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 0;
+  opacity: 0.85;
+}
+
+.vision-content h3,
+.mission-content h3 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--heading-color);
+  margin-bottom: 40px;
+  position: relative;
+  padding-bottom: 15px;
+}
+
+.vision-content h3::after,
+.mission-content h3::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 3px;
+  background: var(--accent-color);
+  border-radius: 2px;
+}
+
+/* Dark mode support for Vision & Mission cards */
+body.dark-mode .vision-mission {
+  background: rgb(126, 144, 197);
+}
+
+body.dark-mode .vision-mission-card {
+  border-color: var(--accent-color);
+}
+
+body.dark-mode .vision-mission-card:hover {
+  border-color: var(--accent-color);
+  box-shadow: 0 10px 30px #D9E5FD;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .vision-mission-card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .vision-mission {
+    padding: 40px 0;
+  }
+
+  .vision-mission .section-title h2 {
+    font-size: 2rem;
+  }
+
+  .vision-mission .section-title p {
+    font-size: 1rem;
+  }
+
+  .vision-mission-card {
+    padding: 25px;
+  }
+
+  .vision-mission-card h4 {
+    font-size: 1.2rem;
+  }
+
+  .vision-content h3,
+  .mission-content h3 {
+    font-size: 1.6rem;
+  }
+
+  .vision-mission-icon {
+    font-size: 2.5rem;
+    width: 60px;
+    height: 60px;
+  }
 }

@@ -151,6 +151,63 @@
   });
 
   /**
+   * Theme toggle (light/dark) with localStorage persistence
+   */
+  const themeToggleBtn = document.querySelector('#themeToggle');
+  const bodyElement = document.body;
+
+  function updateThemeToggleUI() {
+    if (!themeToggleBtn) return;
+    const isDark = bodyElement.classList.contains('dark-mode');
+    const iconEl = themeToggleBtn.querySelector('i');
+    const textEl = themeToggleBtn.querySelector('.theme-toggle-text');
+
+    if (iconEl) {
+      iconEl.className = isDark ? 'bi bi-sun' : 'bi bi-moon';
+    }
+    if (textEl) {
+      textEl.textContent = isDark ? 'Light' : 'Dark';
+    }
+    themeToggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+  }
+
+  function applyStoredTheme() {
+    const stored = localStorage.getItem('theme');
+    if (stored === 'dark') {
+      bodyElement.classList.add('dark-mode');
+    } else {
+      bodyElement.classList.remove('dark-mode');
+    }
+    updateThemeToggleUI();
+  }
+
+  themeToggleBtn?.addEventListener('click', () => {
+    const nowDark = bodyElement.classList.toggle('dark-mode');
+    localStorage.setItem('theme', nowDark ? 'dark' : 'light');
+    updateThemeToggleUI();
+  });
+
+  applyStoredTheme();
+
+  /**
+   * Hero carousel: mobile interval 3s
+   */
+  const heroCarouselEl = document.querySelector('#hero-carousel');
+  function setHeroIntervalForMobile() {
+    if (!heroCarouselEl) return;
+    const isMobile = window.innerWidth <= 768;
+    const desiredInterval = isMobile ? 3000 : 5000;
+    heroCarouselEl.setAttribute('data-bs-interval', desiredInterval);
+    if (window.bootstrap && window.bootstrap.Carousel) {
+      const instance = window.bootstrap.Carousel.getInstance(heroCarouselEl) || new window.bootstrap.Carousel(heroCarouselEl);
+      instance._config.interval = desiredInterval;
+      instance.cycle();
+    }
+  }
+  window.addEventListener('load', setHeroIntervalForMobile);
+  window.addEventListener('resize', setHeroIntervalForMobile);
+
+  /**
    * Init isotope layout and filters
    */
   document.querySelectorAll('.isotope-layout').forEach(function(isotopeItem) {

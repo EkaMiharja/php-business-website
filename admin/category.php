@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                     <tr>
                                         <th>№</th>
                                         <th>Categories</th>
-                                        <th>Product Number</th>
+                                        <th>Structure Number</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>

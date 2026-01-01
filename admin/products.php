@@ -1,246 +1,304 @@
 <?php
 include 'check.php';
 
-// Fetch products
-$products = $query->select('products', '*');
-$categories = $query->eQuery('SELECT * FROM category');
+/* ===============================
+    SAFETY LIMIT (ANTI HANG)
+=============================== */
+ini_set('max_execution_time', 60);
+ini_set('memory_limit', '256M');
 
-// Product deletion process
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete' && isset($_POST['delete_id'])) {
-    $delete_id = $_POST['delete_id'];
+/* ===============================
+   FETCH PRODUCTS
+=============================== */
+$sql = 'SELECT p.*, c.category_name,
+        (SELECT image_url FROM product_images WHERE product_id = p.id LIMIT 1) as first_image
+        FROM products p 
+        LEFT JOIN category c ON p.category_id = c.id
+        ORDER BY p.id DESC';
 
-    // Delete images
-    $imagesUrl = $query->select('product_images', '*', "WHERE product_id = $delete_id");
-    foreach ($imagesUrl as $image) {
-        $imageUrl = "../assets/img/product/" . $image['image_url'];
-        if (file_exists($imageUrl)) {
-            unlink($imageUrl);
-        }
+$result = $query->executeQuery($sql);
+$products = $result->fetch_all(MYSQLI_ASSOC) ?: [];
+
+$categories = $query->select('category');
+
+/* ===============================
+   DELETE PRODUCT (AJAX)
+=============================== */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
+
+    $delete_id = (int) $_POST['delete_id'];
+
+    $images = $query->select('product_images', '*', "WHERE product_id = $delete_id");
+    foreach ($images as $img) {
+        $path = "../assets/img/product/" . $img['image_url'];
+        if (file_exists($path)) unlink($path);
     }
 
-    // Delete the product
+    $query->eQuery('DELETE FROM product_images WHERE product_id = ?', [$delete_id]);
     $query->eQuery('DELETE FROM products WHERE id = ?', [$delete_id]);
+
     exit('success');
 }
 
-// Product addition process
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add') {
-    $product_name = $_POST['product_name'];
-    $price = $_POST['price'];
-    $description = $_POST['description'];
-    $category_id = $_POST['category_id'];
+/* ===============================
+   ADD PRODUCT (FIXED & FAST)
+=============================== */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add') {
 
-    // Image upload process
-    $uploadedImages = [];
-    $totalFiles = count($_FILES['image']['name']);
-    if ($totalFiles <= 10) {
-        for ($i = 0; $i < $totalFiles; $i++) {
-            if ($_FILES['image']['error'][$i] == 0) {
-                $image_name = basename($_FILES['image']['name'][$i]);
-                $encrypted_name = md5(time() . $image_name) . "." . pathinfo($image_name, PATHINFO_EXTENSION);
-                $target_dir = "../assets/img/product/";
-                $target_file = $target_dir . $encrypted_name;
+    $product_name = trim($_POST['product_name']);
+    $description  = trim($_POST['description']);
+    $category_id  = (int) $_POST['category_id'];
 
-                if (move_uploaded_file($_FILES['image']['tmp_name'][$i], $target_file)) {
-                    $uploadedImages[] = $encrypted_name;
-                }
-            }
-        }
+    // Insert product first
+    $query->eQuery(
+        'INSERT INTO products (product_name, description, category_id) VALUES (?, ?, ?)',
+        [$product_name, $description, $category_id]
+    );
 
-        if (!empty($uploadedImages)) {
-            $query->eQuery('INSERT INTO products (product_name, description, price, category_id) VALUES (?, ?, ?, ?)', [$product_name, $description, $price, $category_id]);
-
-            $product_id = $query->lastInsertId();
-
-            foreach ($uploadedImages as $uploadedImage) {
-                $query->eQuery('INSERT INTO product_images (product_id, image_url) VALUES (?, ?)', [$product_id, $uploadedImage]);
-            }
-
-            header("Location: " . $_SERVER['PHP_SELF']);
-            exit;
-        }
-    } else {
-        echo "Please do not upload more than 10 images.";
+    $product_id = $query->lastInsertId();
+    if (!$product_id) {
+        die('Failed to insert product');
     }
+
+    // Handle images (MAX 5, MAX 2MB)
+    $maxFiles = min(count($_FILES['image']['name']), 5);
+
+    for ($i = 0; $i < $maxFiles; $i++) {
+
+        if ($_FILES['image']['error'][$i] !== 0) continue;
+        if ($_FILES['image']['size'][$i] > 2 * 1024 * 1024) continue;
+
+        $ext = pathinfo($_FILES['image']['name'][$i], PATHINFO_EXTENSION);
+        $filename = uniqid('product_', true) . '.' . $ext;
+
+        $target = "../assets/img/product/" . $filename;
+
+        if (move_uploaded_file($_FILES['image']['tmp_name'][$i], $target)) {
+            $query->eQuery(
+                'INSERT INTO product_images (product_id, image_url) VALUES (?, ?)',
+                [$product_id, $filename]
+            );
+        }
+    }
+
+    header("Location: " . $_SERVER['PHP_SELF'] . '?status=ok');
+    exit;
+}
+
+/* ===============================
+   UPDATE PRODUCT
+=============================== */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update') {
+
+    $update_id   = (int) $_POST['update_id'];
+    $product_name = trim($_POST['product_name']);
+    $description  = trim($_POST['description']);
+    $category_id  = (int) $_POST['category_id'];
+
+    $query->eQuery(
+        'UPDATE products SET product_name=?, description=?, category_id=? WHERE id=?',
+        [$product_name, $description, $category_id, $update_id]
+    );
+
+    // Replace images if uploaded
+    if (!empty($_FILES['image']['name'][0])) {
+
+        $oldImages = $query->select('product_images', '*', "WHERE product_id = $update_id");
+        foreach ($oldImages as $img) {
+            $path = "../assets/img/product/" . $img['image_url'];
+            if (file_exists($path)) unlink($path);
+        }
+        $query->eQuery('DELETE FROM product_images WHERE product_id = ?', [$update_id]);
+
+        $maxFiles = min(count($_FILES['image']['name']), 5);
+        for ($i = 0; $i < $maxFiles; $i++) {
+
+            if ($_FILES['image']['error'][$i] !== 0) continue;
+            if ($_FILES['image']['size'][$i] > 2 * 1024 * 1024) continue;
+
+            $ext = pathinfo($_FILES['image']['name'][$i], PATHINFO_EXTENSION);
+            $filename = uniqid('product_', true) . '.' . $ext;
+
+            if (move_uploaded_file($_FILES['image']['tmp_name'][$i], "../assets/img/product/" . $filename)) {
+                $query->eQuery(
+                    'INSERT INTO product_images (product_id, image_url) VALUES (?, ?)',
+                    [$update_id, $filename]
+                );
+            }
+        }
+    }
+
+    header("Location: " . $_SERVER['PHP_SELF'] . '?status=ok');
+    exit;
 }
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Products</title>
-    <link href="../favicon.ico" rel="icon">
+    <title>Structure</title>
     <?php include 'includes/css.php'; ?>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 
 <body class="hold-transition sidebar-mini">
-    <div class="wrapper">
-        <?php include 'includes/header.php' ?>
-        <div class="content-wrapper">
+<div class="wrapper">
+<?php include 'includes/header.php'; ?>
 
-            <section class="content">
-                <div class="container-fluid">
+<div class="content-wrapper">
+<section class="content">
+<div class="container-fluid">
 
-                    <div class="row">
-                        <div class="col-md-12">
+<?php if (isset($_GET['status'])): ?>
+    <?php $ok = $_GET['status'] === 'ok'; ?>
+    <div class="alert alert-<?= $ok ? 'success' : 'danger'; ?> alert-dismissible fade show mt-3" role="alert">
+        <?= $ok ? 'Saved successfully.' : 'Save failed.'; ?>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+<?php endif; ?>
 
-                            <!-- Add Product Modal -->
-                            <button type="button" class="btn btn-primary mb-3" data-toggle="modal"
-                                data-target="#addCategoryModal">
-                                Add Product
-                            </button>
+<button class="btn btn-primary mb-3" data-toggle="modal" data-target="#addProductModal">
+    Add Product
+</button>
 
-                            <table class="table table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th>№</th>
-                                        <th>Product Name</th>
-                                        <th>Image</th>
-                                        <th>Price</th>
-                                        <th>Description</th>
-                                        <th>Category</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="productTable">
-                                    <?php foreach ($products as $i => $product): ?>
-                                        <tr id="product<?php echo $product['id']; ?>">
-                                            <?php
-                                            $productid = $product['id'];
-                                            $product_images = $query->select('product_images', '*', "Where product_id = $productid");
-                                            $product_image = "../assets/img/product/" . $product_images[0]['image_url'];
-                                            ?>
-                                            <td><?php echo $i + 1; ?></td>
-                                            <td><?php echo htmlspecialchars($product['product_name']); ?></td>
-                                            <td><img src="<?= $product_image ?>"
-                                                    alt="<?php echo htmlspecialchars($product['product_name']); ?>"
-                                                    style="width: 100px;"></td>
-                                            <td><?php echo htmlspecialchars($product['price']); ?></td>
-                                            <td><?php echo htmlspecialchars($product['description']); ?></td>
-                                            <?php $category_id = $product['category_id'] ?>
-                                            <td><?php echo $query->select('category', '*', "Where id = $category_id")[0]['category_name']; ?>
-                                            </td>
+<table class="table table-bordered">
+<thead>
+<tr>
+    <th>No</th>
+    <th>Name</th>
+    <th>Image</th>
+    <th>Description</th>
+    <th>Category</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody>
 
-                                            <td>
-                                                <button type="button" class="btn btn-danger"
-                                                    onclick="deleteProduct(<?php echo $productid; ?>)">
-                                                    Delete
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
+<?php foreach ($products as $i => $p): ?>
+<tr id="product<?= $p['id']; ?>">
+    <td><?= $i + 1; ?></td>
+    <td><?= htmlspecialchars($p['product_name']); ?></td>
+    <td>
+        <img src="../assets/img/product/<?= $p['first_image'] ?? 'default.jpg'; ?>"
+             width="100" onerror="this.src='../assets/img/product/default.jpg'">
+    </td>
+    <td><?= htmlspecialchars($p['description']); ?></td>
+    <td><?= htmlspecialchars($p['category_name'] ?? 'N/A'); ?></td>
+    <td>
+        <button class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editModal<?= $p['id']; ?>">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct(<?= $p['id']; ?>)">Delete</button>
+    </td>
+</tr>
 
-                            <!-- Add Category Modal -->
-                            <div class="modal fade" id="addCategoryModal" tabindex="-1" role="dialog"
-                                aria-labelledby="addCategoryLabel" aria-hidden="true">
-                                <div class="modal-dialog" role="document">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title" id="productModalLabel">Add Product</h5>
-                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                <span aria-hidden="true">&times;</span>
-                                            </button>
-                                        </div>
-                                        <form id="productForm" method="POST" enctype="multipart/form-data">
-                                            <div class="modal-body">
-                                                <input type="hidden" name="action" value="add">
-                                                <div class="form-group">
-                                                    <label for="product_name">Product Name</label>
-                                                    <input type="text" class="form-control" name="product_name"
-                                                        id="productName" maxlength="255" required>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="price">Price</label>
-                                                    <input type="number" class="form-control" name="price"
-                                                        id="productPrice" required>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="description">Description</label>
-                                                    <textarea class="form-control" name="description"
-                                                        id="productDescription" required></textarea>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="category_id">Select Category</label>
-                                                    <select class="form-control" name="category_id" id="category_id"
-                                                        required>
-                                                        <option value="">Select Category</option>
-                                                        <?php foreach ($categories as $category): ?>
-                                                            <option value="<?php echo $category['id']; ?>">
-                                                                <?php echo htmlspecialchars($category['category_name']); ?>
-                                                            </option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="image">Upload Images (up to 10)</label>
-                                                    <input type="file" class="form-control" name="image[]"
-                                                        id="productImage" accept="image/*" multiple required>
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary"
-                                                    data-dismiss="modal">Close</button>
-                                                <button type="submit" class="btn btn-primary">Add</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal<?= $p['id']; ?>" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="update_id" value="<?= $p['id']; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Product</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" name="product_name" class="form-control" value="<?= htmlspecialchars($p['product_name']); ?>" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" required><?= htmlspecialchars($p['description']); ?></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category_id" class="form-control" required>
+                            <?php foreach ($categories as $c): ?>
+                                <option value="<?= $c['id']; ?>" <?= $p['category_id'] == $c['id'] ? 'selected' : ''; ?>><?= htmlspecialchars($c['category_name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Replace Images (max 5, optional)</label>
+                        <input type="file" name="image[]" class="form-control" multiple accept="image/*">
                     </div>
                 </div>
-            </section>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
         </div>
-
-        <?php include 'includes/footer.php'; ?>
     </div>
+</div>
+<?php endforeach; ?>
 
-    <?php include 'includes/js.php'; ?>
+</tbody>
+</table>
 
-    <script>
-        function deleteProduct(id) {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You will not be able to recover this product!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, delete it!'
-            }).then((result) => {
-                if (result.value == true) {
+<!-- Add Modal -->
+<div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="add">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Product</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" name="product_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category_id" class="form-control" required>
+                            <?php foreach ($categories as $c): ?>
+                                <option value="<?= $c['id']; ?>"><?= htmlspecialchars($c['category_name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Images (max 5, 2MB each)</label>
+                        <input type="file" name="image[]" class="form-control" multiple accept="image/*">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
-                    $.ajax({
-                        type: 'POST',
-                        url: '',
-                        data: {
-                            action: 'delete',
-                            delete_id: id
-                        },
-                        success: function (response) {
-                            if (response === 'success') {
-                                $('#product' + id).remove();
-                                Swal.fire("Deleted!", "Product deleted successfully!", "success");
-                            } else {
-                                Swal.fire("Error!", "An error occurred!", "error");
-                            }
-                        },
-                        error: function () {
-                            Swal.fire("Error!", "An error occurred with the AJAX request!", "error");
-                        }
-                    });
-                }
-            });
+</div>
+</section>
+</div>
+
+<?php include 'includes/footer.php'; ?>
+</div>
+
+<?php include 'includes/js.php'; ?>
+
+<script>
+function deleteProduct(id) {
+    if (!confirm('Delete this product?')) return;
+
+    $.post('', {action:'delete', delete_id:id}, function(res){
+        if(res === 'success'){
+            $('#product'+id).remove();
         }
-    </script>
+    });
+}
+</script>
 
 </body>
-
 </html>

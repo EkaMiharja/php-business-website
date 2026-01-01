@@ -1,8 +1,13 @@
 <?php
 session_start();
 
-if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true) {
-    header("Location: ../");
+// Allow access to login page even if already logged in
+// User can logout by accessing login page with logout parameter
+if (isset($_GET['logout'])) {
+    session_destroy();
+    setcookie('username', '', time() - 3600, "/");
+    setcookie('session_token', '', time() - 3600, "/");
+    header("Location: ./");
     exit;
 }
 

@@ -4,6 +4,9 @@
 <!-- Ionicons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
+<!-- DataTables -->
+<link rel="stylesheet" href="../assets/css/dataTables.bootstrap4.min.css">
+
 <!-- Theme style -->
 <link rel="stylesheet" href="../assets/css/adminlte.min.css">
 

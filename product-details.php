@@ -19,7 +19,7 @@ if ($product) {
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Product Details</title>
+  <title>Structure Details</title>
   <link href="favicon.ico" rel="icon">
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet">
@@ -99,23 +99,22 @@ if ($product) {
 
             <div class="col-lg-4">
               <div class="portfolio-info" data-aos="fade-up" data-aos-delay="200">
-                <h3>Product Information</h3>
+                <h3>Structure Information</h3>
                 <ul>
                   <li><strong>Category</strong>: <?php echo $category; ?></li>
-                  <li><strong>Product Name</strong>: <?php echo $product['product_name']; ?></li>
-                  <li><strong>Price</strong>: <?php echo number_format($product['price'], 0, '', ' '); ?></li>
+                  <li><strong>Structure Name</strong>: <?php echo $product['product_name']; ?></li>
                 </ul>
               </div>
               <div class="portfolio-description" data-aos="fade-up" data-aos-delay="300">
-                <h2>Product Description</h2>
+                <h2>Structure Description</h2>
                 <p><?php echo $product['product_name']; ?> – <?php echo $product['description']; ?></p>
               </div>
             </div>
           <?php else: ?>
             <div class="col-12 product-not-found">
               <div>
-                <h3>Product not found</h3>
-                <p>The product you are looking for does not exist.</p>
+                <h3>Structure not found</h3>
+                <p>The structure you are looking for does not exist.</p>
               </div>
             </div>
           <?php endif; ?>

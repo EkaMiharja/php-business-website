@@ -2,8 +2,8 @@
 include 'config.php';
 $query = new Database();
 $services = $query->select('services');
-$bioservices = $query->select('bioServices');
-$ourservices = $query->select('ourServices');
+$bioservices = $query->select('bioservices');
+$ourservices = $query->select('ourservices');
 ?>
 
 <!DOCTYPE html>
@@ -12,7 +12,7 @@ $ourservices = $query->select('ourServices');
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Services</title>
+  <title>Program</title>
   <meta name="description" content="">
   <meta name="keywords" content="">
   <link href="favicon.ico" rel="icon">
@@ -40,10 +40,10 @@ $ourservices = $query->select('ourServices');
         <nav class="breadcrumbs">
           <ol>
             <li><a href="./">Home</a></li>
-            <li class="current">Services</li>
+            <li class="current">Program</li>
           </ol>
         </nav>
-        <h1>Services</h1>
+        <h1>Program</h1>
       </div>
     </div><!-- End Page Title -->
 

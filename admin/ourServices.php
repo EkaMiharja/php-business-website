@@ -1,8 +1,9 @@
 <?php
 include 'check.php';
 
-// Old image path for the bioServices
-$old_image_path = "../assets/img/" . $query->select("bioServices", "*")[0]['image'];
+// Old image path for the bioservices
+$bioServices_data = $query->select("bioservices", "*");
+$old_image_path = !empty($bioServices_data) ? "../assets/img/" . $bioServices_data[0]['image'] : "";
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     try {
@@ -15,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $p2 = $_POST['p2'];
             $image = $_FILES['image']['name'];
 
-            $sql = "SELECT image FROM bioServices WHERE id=?";
+            $sql = "SELECT image FROM bioservices WHERE id=?";
             $result = $query->eQuery($sql, [$id]);
 
             if ($image) {
@@ -37,10 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     throw new Exception("Error occurred during image upload.");
                 }
 
-                $sql = "UPDATE bioServices SET h2=?, p1=?, image=?, h3=?, p2=? WHERE id=?";
+                $sql = "UPDATE bioservices SET h2=?, p1=?, image=?, h3=?, p2=? WHERE id=?";
                 $query->eQuery($sql, [$h2, $p1, $new_image_name, $h3, $p2, $id]);
             } else {
-                $sql = "UPDATE bioServices SET h2=?, p1=?, h3=?, p2=? WHERE id=?";
+                $sql = "UPDATE bioservices SET h2=?, p1=?, h3=?, p2=? WHERE id=?";
                 $query->eQuery($sql, [$h2, $p1, $h3, $p2, $id]);
             }
 
@@ -48,13 +49,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             exit();
         }
 
-        // Update for ourServices
+        // Update for ourservices
         if (isset($_POST['update_our_services'])) {
             $id = $_POST['id'];
             $service_name = $_POST['service_name'];
             $skill_level = $_POST['skill_level'];
 
-            $sql = "UPDATE ourServices SET service_name=?, skill_level=? WHERE id=?";
+            $sql = "UPDATE ourservices SET service_name=?, skill_level=? WHERE id=?";
             $query->eQuery($sql, [$service_name, $skill_level, $id]);
 
             header('Location: ourServices.php?updated=true');
@@ -73,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Our Services</title>
+    <title>Our Program</title>
     <link href="../favicon.ico" rel="icon">
     <!-- css -->
     <?php include 'includes/css.php'; ?>
@@ -104,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 </thead>
                                 <tbody>
                                     <?php
-                                    $bioServices = $query->select('bioServices'); // Fetching data from 'bioServices' table
+                                    $bioServices = $query->select('bioservices');
                                     foreach ($bioServices as $service) {
                                         echo "<tr>";
                                         echo "<td>{$service['id']}</td>"; // ID
@@ -131,20 +132,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 </tbody>
                             </table>
 
-                            <!-- Our Services Table -->
-                            <h3>Our Services List</h3>
+                            <!-- Our Program Table -->
+                            <h3>Our Program List</h3>
                             <table class="table table-bordered">
                                 <thead>
                                     <tr>
                                         <th>№</th>
-                                        <th>Service Name</th>
+                                        <th>Program Name</th>
                                         <th>Skill Level</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php
-                                    $ourServices = $query->select('ourServices'); // Fetching data from 'ourServices' table
+                                    $ourServices = $query->select('ourservices');
                                     foreach ($ourServices as $service) {
                                         echo "<tr>";
                                         echo "<td>{$service['id']}</td>"; // Service id

@@ -23,7 +23,7 @@ $query = new Database();
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/vendor/aos/aos.css" rel="stylesheet">
   <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-  <link href="assets/vendor/glightboFx/css/glightbox.min.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
   <link href="assets/css/main.css" rel="stylesheet">
 </head>
 
@@ -67,43 +67,9 @@ $query = new Database();
         </div>
 
         <div class="row gy-4 mt-1">
-          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2974.8813426551865!2d67.01298087569626!3d39.58263960598262!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3f4d21d3f20f2e7d%3A0x65da282d59cb1b22!2sUy!5e1!3m2!1sen!2s!4v1738728573422!5m2!1sen!2s"
-              width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="col-lg-12" data-aos="fade-up" data-aos-delay="100">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.3266345542625!2d106.7994059!3d-6.6062722!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69c5c191f0a555%3A0xe6e757cf32829f41!2sKesatuan%20Economics%20Institute!5e0!3m2!1sen!2sid!4v1767244642562!5m2!1sen!2sid" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           </div><!-- End of Google Map -->
-
-          <div class="col-lg-6">
-            <form action="send_message.php" method="post" class="php-email-form" id="contactForm" data-aos="fade-up"
-              data-aos-delay="100">
-              <div class="row gy-4">
-                <div class="col-md-6">
-                  <input type="text" name="name" class="form-control" placeholder="Your Name" required=""
-                    maxlength="255">
-                </div>
-                <div class="col-md-6">
-                  <input type="email" class="form-control" name="email" placeholder="Your Email" required=""
-                    maxlength="255">
-                </div>
-                <div class="col-md-12">
-                  <input type="text" class="form-control" name="subject" placeholder="Subject" required=""
-                    maxlength="255">
-                </div>
-                <div class="col-md-12">
-                  <textarea class="form-control" name="message" rows="6" placeholder="Message" required=""></textarea>
-                </div>
-                <div class="col-md-12 text-center">
-
-                  <button type="submit">Send Message</button>
-                  <div class="sent-message" style="display: none;">Your message has been sent successfully!</div>
-                  <div class="error-message" style="display: none;"></div>
-                </div>
-              </div>
-            </form>
-
-          </div><!-- End of Contact Form -->
-
         </div>
 
       </div>
@@ -130,39 +96,6 @@ $query = new Database();
 
   <!-- Main JS File -->
   <script src="assets/js/main.js"></script>
-
-  <script>
-    document.getElementById('contactForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      // Ensure the form submission happens only once
-      const submitButton = e.target.querySelector('button[type="submit"]');
-      submitButton.disabled = true;
-
-      const formData = new FormData(this);
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', 'send_message.php', true);
-      xhr.onload = function () {
-        if (this.status === 200) {
-          const response = JSON.parse(this.responseText);
-          if (response.status === 'success') {
-            document.querySelector('.sent-message').style.display = 'block';
-            document.querySelector('.error-message').style.display = 'none';
-            setTimeout(() => {
-              document.querySelector('.sent-message').style.display = 'none';
-            }, 3000);
-            document.getElementById('contactForm').reset();
-          } else {
-            document.querySelector('.error-message').textContent = response.message;
-            document.querySelector('.error-message').style.display = 'block';
-            document.querySelector('.sent-message').style.display = 'none';
-          }
-        }
-        submitButton.disabled = false;
-      };
-      xhr.send(formData);
-    });
-  </script>
 
 </body>
 

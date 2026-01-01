@@ -1,226 +1,165 @@
-<?php include 'check.php'; ?>
-
 <?php
-$banners = $query->select('banners', '*');
+include 'check.php';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['add'])) {
+/* ===============================
+   HANDLE ADD BANNER (INLINE)
+=============================== */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add'])) {
 
-    if (isset($_FILES['image']) && $_FILES['image']['name']) {
-        $originalImage = $_FILES['image']['name'];
-        $extension = pathinfo($originalImage, PATHINFO_EXTENSION);
-        $timestamp = date('YmdHis');
-        $newImageName = uniqid('banner_', true) . '_' . $timestamp . '.' . $extension;
+    if (!empty($_FILES['image']['name'])) {
 
-        $target = "../assets/img/banners/" . basename($newImageName);
+        $extension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
+        $newImageName = uniqid('banner_', true) . '.' . $extension;
+        $target = "../assets/img/banners/" . $newImageName;
 
         if (move_uploaded_file($_FILES['image']['tmp_name'], $target)) {
-            $title = $_POST['title'];
-            $description = $_POST['description'];
-            $button_text = $_POST['button_text'];
-            $button_link = $_POST['button_link'];
 
-            $data = [
-                'image' => $newImageName,
-                'title' => $title,
-                'description' => $description,
-                'button_text' => $button_text,
-                'button_link' => $button_link
+            $title        = trim($_POST['title']);
+            $description  = trim($_POST['description']);
+            $button_text  = trim($_POST['button_text']);
+            $button_link  = trim($_POST['button_link']);
+
+            $sql = "INSERT INTO banners 
+                    (image, title, description, button_text, button_link)
+                    VALUES (?, ?, ?, ?, ?)";
+
+            $params = [
+                $newImageName,
+                $title,
+                $description,
+                $button_text,
+                $button_link
             ];
 
-            $query->insert('banners', $data);
-            header("Location: {$_SERVER['PHP_SELF']}");
+            $query->eQuery($sql, $params);
+            header("Location: banner.php");
             exit;
-        } else {
-            echo "Error occurred while uploading the image.";
         }
-    } else {
-        echo "No image selected.";
     }
 }
 
+/* ===============================
+   HANDLE DELETE (INLINE – SAMA POLA)
+=============================== */
 if (isset($_GET['delete'])) {
-    $id = $_GET['delete'];
-    $banner = $query->select('banners', '*', "WHERE id = {$id}");
+
+    $id = (int) $_GET['delete'];
+    $banner = $query->select('banners', '*', "WHERE id = $id");
 
     if (isset($banner[0])) {
-        $banner = $banner[0];
-        $imagePath = "../assets/img/banners/" . $banner['image'];
 
+        $imagePath = "../assets/img/banners/" . $banner[0]['image'];
         if (file_exists($imagePath)) {
-            if (unlink($imagePath)) {
-                $query->delete('banners', "WHERE id = {$id}");
-                header("Location: {$_SERVER['PHP_SELF']}");
-                exit;
-            } else {
-                echo "An error occurred while deleting the image.";
-            }
-        } else {
-            echo "Image not found.";
+            unlink($imagePath);
         }
-    } else {
-        echo "Banner not found for deletion.";
+
+        $query->executeQuery("DELETE FROM banners WHERE id = $id");
+        header("Location: banner.php");
+        exit;
     }
 }
 
+/* ===============================
+   FETCH DATA
+=============================== */
+$banners = $query->select('banners');
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
     <title>Banner Management</title>
-    <!-- CSS files -->
     <?php include 'includes/css.php'; ?>
-    <link href="../favicon.ico" rel="icon">
 </head>
 
 <body class="hold-transition sidebar-mini">
-    <div class="wrapper">
-        <?php include 'includes/header.php' ?>
-        <div class="content-wrapper">
+<div class="wrapper">
 
-            <section class="content">
-                <div class="container-fluid">
+<?php include 'includes/header.php'; ?>
 
-                    <!-- Button to add banners -->
-                    <button type="button" class="btn btn-primary mb-3" data-toggle="modal"
-                        data-target="#addBannerModal">
-                        Add Banner
-                    </button>
+<div class="content-wrapper">
+<section class="content">
+<div class="container-fluid">
 
-                    <!-- Add Banner modal -->
-                    <div class="modal fade" id="addBannerModal" tabindex="-1" role="dialog"
-                        aria-labelledby="addBannerModalLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="addBannerModalLabel">Add Banner</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <form action="" method="POST" enctype="multipart/form-data">
-                                    <div class="modal-body">
-                                        <div class="form-group">
-                                            <label for="image">Select Image</label>
-                                            <input type="file" class="form-control" id="image" name="image"
-                                                accept="image/*" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="title">Title</label>
-                                            <input type="text" class="form-control" id="title" name="title"
-                                                placeholder="Title" maxlength="255" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="description">Description</label>
-                                            <textarea class="form-control" id="description" name="description"
-                                                placeholder="Description" required></textarea>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="button_text">Button Text</label>
-                                            <input type="text" class="form-control" id="button_text" name="button_text"
-                                                placeholder="Button text" maxlength="100" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="button_link">Button Link</label>
-                                            <input type="text" class="form-control" id="button_link" name="button_link"
-                                                placeholder="Button link" maxlength="255" required>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary"
-                                            data-dismiss="modal">Close</button>
-                                        <button type="submit" name="add" class="btn btn-primary">Add</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3" data-toggle="modal" data-target="#addBanner">
+    Add Banner
+</button>
 
-                    <!-- Banner list -->
-                    <div class="card-header">
-                    </div>
-                    <table class="table table-bordered">
+<!-- ADD MODAL -->
+<div class="modal fade" id="addBanner">
+<div class="modal-dialog">
+<div class="modal-content">
 
-                        <thead>
-                            <tr>
-                                <th>№</th>
-                                <th>Image</th>
-                                <th>Title</th>
-                                <th>Description</th>
-                                <th>Button Text</th>
-                                <th>Button Link</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($banners as $index => $banner): ?>
-                                <tr>
-                                    <td><?php echo $index + 1 ?></td>
-                                    <td><img src="../assets/img/banners/<?php echo $banner['image']; ?>"
-                                            alt="<?php echo $banner['title']; ?>" width="100"></td>
-                                    <td><?php echo $banner['title']; ?></td>
-                                    <td><?php echo $banner['description']; ?></td>
-                                    <td><?php echo $banner['button_text']; ?></td>
-                                    <td><?php echo $banner['button_link']; ?></td>
-                                    <td>
-                                        <button onclick="deleteBanner(<?php echo $banner['id']; ?>)" type="button"
-                                            class="btn btn-danger" onclick="deleteProduct(2)">Delete</button>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </div>
+<form method="POST" enctype="multipart/form-data">
+<div class="modal-header">
+    <h5>Add Banner</h5>
+</div>
 
-        <!-- Footer -->
-        <?php include 'includes/footer.php'; ?>
-    </div>
+<div class="modal-body">
+    <input type="file" name="image" class="form-control mb-2" required>
+    <input type="text" name="title" class="form-control mb-2" placeholder="Title" required>
+    <textarea name="description" class="form-control mb-2" placeholder="Description" required></textarea>
+    <input type="text" name="button_text" class="form-control mb-2" placeholder="Button Text" required>
+    <input type="text" name="button_link" class="form-control mb-2" placeholder="Button Link" required>
+</div>
 
-    <!-- JS files -->
-    <?php include 'includes/js.php'; ?>
+<div class="modal-footer">
+    <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+    <button class="btn btn-primary" type="submit" name="add">Add</button>
+</div>
+</form>
 
-    <script>
-        function deleteBanner(id) {
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You will not be able to recover this banner!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, delete it!'
-            }).then((result) => {
-                if (result.value == true) {
-                    $.ajax({
-                        type: 'GET',
-                        url: '',
-                        data: {
-                            action: 'delete',
-                            delete: id
-                        },
-                        success: function (response) {
-                            Swal.fire("Deleted!", "Banner deleted successfully!", "success").then(() => {
-                                location.reload();
-                            });
-                        },
-                        error: function (xhr, status, error) {
-                            Swal.fire("Error!", "There was an error deleting the banner.", "error");
-                        }
-                    });
-                }
-            });
-        }
-    </script>
+</div>
+</div>
+</div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- TABLE -->
+<table class="table table-bordered mt-3">
+<thead>
+<tr>
+    <th>No</th>
+    <th>Image</th>
+    <th>Title</th>
+    <th>Description</th>
+    <th>Button</th>
+    <th>Link</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody>
+
+<?php foreach ($banners as $i => $banner): ?>
+<tr>
+    <td><?= $i + 1; ?></td>
+    <td>
+        <img src="../assets/img/banners/<?= $banner['image']; ?>" width="120">
+    </td>
+    <td><?= $banner['title']; ?></td>
+    <td><?= $banner['description']; ?></td>
+    <td><?= $banner['button_text']; ?></td>
+    <td><?= $banner['button_link']; ?></td>
+    <td>
+        <a href="banner.php?delete=<?= $banner['id']; ?>"
+           class="btn btn-danger"
+           onclick="return confirm('Delete this banner?')">
+           Delete
+        </a>
+    </td>
+</tr>
+<?php endforeach; ?>
+
+</tbody>
+</table>
+
+</div>
+</section>
+</div>
+
+<?php include 'includes/footer.php'; ?>
+</div>
+
+<?php include 'includes/js.php'; ?>
 </body>
-
 </html>

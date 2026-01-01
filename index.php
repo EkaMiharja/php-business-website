@@ -6,6 +6,11 @@ $features = $query->select('features');
 $aboutData = $query->select('about');
 $serviceItems  = $query->select('about_ul_items');
 $services = $query->select('services');
+$visionMissions = $query->select('vision_mission', '*', 'ORDER BY type, order_by');
+
+// Group vision and mission separately
+$visions = array_filter($visionMissions, function($item) { return $item['type'] === 'vision'; });
+$missions = array_filter($visionMissions, function($item) { return $item['type'] === 'mission'; });
 
 $aboutItems = [];
 foreach ($aboutData as $about) {
@@ -45,6 +50,7 @@ foreach ($serviceItems as $item) {
   <link href="assets/vendor/aos/aos.css" rel="stylesheet">
   <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
   <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="assets/css/main.css" rel="stylesheet">
 </head>
 
@@ -58,6 +64,12 @@ foreach ($serviceItems as $item) {
     <section id="hero" class="hero section">
 
       <div id="hero-carousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+
+        <div class="carousel-indicators">
+          <?php foreach (array_keys($banners) as $i => $key): ?>
+            <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="<?php echo $i; ?>" class="<?php echo $i === 0 ? 'active' : ''; ?>" aria-current="<?php echo $i === 0 ? 'true' : 'false'; ?>" aria-label="Slide <?php echo $i + 1; ?>"></button>
+          <?php endforeach; ?>
+        </div>
 
         <?php foreach ($banners as $banner): ?>
           <div class="carousel-item <?php echo ($banner === reset($banners)) ? 'active' : ''; ?>">
@@ -104,35 +116,59 @@ foreach ($serviceItems as $item) {
 
     </section><!-- End of Hero Section -->
 
-    <!-- About Section -->
-    <section id="about" class="section about">
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="row gy-4">
-          <?php foreach ($aboutItems as $about): ?>
-            <div class="col-lg-6 order-1 order-lg-2">
-              <?php if (!empty($about['image'])): ?>
-                <img src="<?= htmlspecialchars($about['image']) ?>" class="img-fluid" alt="About Us">
-              <?php endif; ?>
-            </div>
-            <div class="col-lg-6 order-2 order-lg-1 content">
-              <h3><?= htmlspecialchars($about['title']) ?></h3>
-              <p class="fst-italic"><?= htmlspecialchars($about['p1']) ?></p>
-              <h4><?= htmlspecialchars($about['title']) ?></h4>
-              <ul>
-                <?php foreach ($about['list_items'] as $item): ?>
-                  <li><i class="bi bi-check2-all"></i> <?= htmlspecialchars($item) ?></li>
-                <?php endforeach; ?>
-              </ul>
-              <p><?= htmlspecialchars($about['p2']) ?></p>
-            </div>
-          <?php endforeach; ?>
+
+    <!-- Vision & Mission Section -->
+    <section id="vision-mission" class="vision-mission section">
+      <div class="container">
+        <div class="section-title">
+          <h2>Our Vision & Mission</h2>
+          <p>What drives our organization forward</p>
+        </div>
+
+        <!-- Vision Tab -->
+        <div class="vision-content mb-5">
+          <h3 class="text-center mb-4"><i class="fas fa-eye" style="color: #0342F9;"></i> Our Vision</h3>
+          <div class="row gy-4 justify-content-center">
+            <?php foreach ($visions as $item): ?>
+              <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="vision-mission-card">
+                  <div class="vision-mission-icon">
+                    <i class="<?= htmlspecialchars($item['icon']) ?>"></i>
+                  </div>
+                  <h4><?= htmlspecialchars($item['title']) ?></h4>
+                  <p><?= htmlspecialchars($item['description']) ?></p>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+
+        <!-- Mission Tab -->
+        <div class="mission-content">
+          <h3 class="text-center mb-4"><i class="fas fa-bullseye" style="color: #0342F9;"></i> Our Mission</h3>
+          <div class="row gy-4 justify-content-center">
+            <?php foreach ($missions as $item): ?>
+              <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="<?= ($item['order_by'] * 100) ?>">
+                <div class="vision-mission-card">
+                  <div class="vision-mission-icon">
+                    <i class="<?= htmlspecialchars($item['icon']) ?>"></i>
+                  </div>
+                  <h4><?= htmlspecialchars($item['title']) ?></h4>
+                  <p><?= htmlspecialchars($item['description']) ?></p>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
         </div>
       </div>
-    </section><!-- End of About Section -->
+    </section><!-- End of Vision & Mission Section -->
 
     <!-- Services Section -->
     <section id="services" class="services section">
       <div class="container">
+        <div class="section-title">
+          <h2>Program</h2>
+        </div>
         <div class="row gy-4">
           <?php foreach ($services as $service): ?>
             <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="<?= ($service['id'] - 1) * 100; ?>">

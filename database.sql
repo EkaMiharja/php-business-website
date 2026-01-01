@@ -105,7 +105,6 @@ CREATE TABLE products (
     category_id INT,
     product_name VARCHAR(255) NOT NULL,
     description TEXT,
-    price VARCHAR(255) NOT NULL,
     FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE
 );
 
@@ -115,6 +114,36 @@ CREATE TABLE product_images (
     image_url VARCHAR(255) NOT NULL,
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
+
+-- ==============================  
+-- 📥 CATEGORY DATA  
+-- ==============================  
+INSERT INTO category (category_name) VALUES
+('Business'),
+('Technology'),
+('Education');
+
+-- ==============================  
+-- 📥 PRODUCTS DATA  
+-- ==============================  
+INSERT INTO products (category_id, product_name, description) VALUES
+(1, 'Business Consulting', 'Professional consulting services for your business growth'),
+(1, 'Business Development', 'Strategic planning and development for companies'),
+(2, 'Software Solutions', 'Custom software development and implementation'),
+(2, 'Web Development', 'Modern website and web application development'),
+(3, 'Online Training', 'Comprehensive online training programs'),
+(3, 'Workshops', 'Professional workshops and seminars');
+
+-- ==============================  
+-- 📥 PRODUCT IMAGES DATA  
+-- ==============================  
+INSERT INTO product_images (product_id, image_url) VALUES
+(1, 'product1.jpg'),
+(2, 'product2.jpg'),
+(3, 'product3.jpg'),
+(4, 'product4.jpg'),
+(5, 'product5.jpg'),
+(6, 'product6.jpg');
 
 -- ==============================  
 -- 📥 DATA INSERTION (COMPLETE)  
@@ -467,4 +496,54 @@ VALUES
         'Partnership Inquiry',
         'Greetings Iqbolshoh, I am reaching out to explore a potential partnership between our teams. I believe we have mutual goals that can benefit us both. Looking forward to your response.',
         'no_checked'
+    );
+
+CREATE TABLE vision_mission (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    type ENUM('vision', 'mission') NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    icon VARCHAR(255),
+    order_by INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT INTO
+    vision_mission (type, title, description, icon, order_by)
+VALUES
+    (
+        'vision',
+        'Empowering Digital Innovation',
+        'To be a leading platform that empowers businesses to transform their operations through cutting-edge technology and innovative solutions that drive sustainable growth.',
+        'fas fa-lightbulb',
+        1
+    ),
+    (
+        'vision',
+        'Global Excellence',
+        'To establish ourselves as a trusted global partner, recognized for delivering exceptional quality and building lasting relationships with clients worldwide.',
+        'fas fa-globe',
+        2
+    ),
+    (
+        'mission',
+        'Customer Success',
+        'To deliver exceptional solutions that enable our clients to achieve their business goals and exceed their expectations through innovation and dedication.',
+        'fas fa-handshake',
+        1
+    ),
+    (
+        'mission',
+        'Quality Excellence',
+        'To maintain the highest standards of quality in all our products and services, ensuring reliability, performance, and customer satisfaction.',
+        'fas fa-star',
+        2
+    ),
+    (
+        'mission',
+        'Continuous Innovation',
+        'To foster a culture of continuous innovation and improvement, staying ahead of industry trends and technologies to serve our clients better.',
+        'fas fa-rocket',
+        3
     );

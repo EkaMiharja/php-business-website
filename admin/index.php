@@ -1,4 +1,12 @@
-<?php include 'check.php'; ?>
+<?php 
+include 'check.php';
+
+// Get counts from database
+$structureCount = count($query->select('products') ?? []);
+$alumniCount = count($query->select('alumni') ?? []);
+$visionMissionCount = count($query->select('vision_mission') ?? []);
+$eventCount = count($query->select('events') ?? []);
+?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -12,6 +20,7 @@
     <link href="../favicon.ico" rel="icon">
     <!-- css -->
     <?php include 'includes/css.php'; ?>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
 <body class="hold-transition sidebar-mini">
@@ -23,68 +32,64 @@
                 <div class="container-fluid">
 
                     <div class="row">
+                        <!-- Structure Card -->
                         <div class="col-lg-3 col-6">
-
                             <div class="small-box bg-info">
                                 <div class="inner">
-                                    <h3>150</h3>
-
-                                    <p>New Orders</p>
+                                    <h3><?php echo $structureCount; ?></h3>
+                                    <p>Structure</p>
                                 </div>
                                 <div class="icon">
-                                    <i class="ion ion-bag"></i>
+                                    <i class="fas fa-cube"></i>
                                 </div>
-                                <a href="#" class="small-box-footer">More info <i
+                                <a href="products.php" class="small-box-footer">More info <i
                                         class="fas fa-arrow-circle-right"></i></a>
                             </div>
                         </div>
 
+                        <!-- Alumni Card -->
                         <div class="col-lg-3 col-6">
-
                             <div class="small-box bg-success">
                                 <div class="inner">
-                                    <h3>53<sup style="font-size: 20px">%</sup></h3>
-
-                                    <p>Bounce Rate</p>
+                                    <h3><?php echo $alumniCount; ?></h3>
+                                    <p>Alumni</p>
                                 </div>
                                 <div class="icon">
-                                    <i class="ion ion-stats-bars"></i>
+                                    <i class="fas fa-graduation-cap"></i>
                                 </div>
-                                <a href="#" class="small-box-footer">More info <i
+                                <a href="alumni.php" class="small-box-footer">More info <i
                                         class="fas fa-arrow-circle-right"></i></a>
                             </div>
                         </div>
 
+                        <!-- Vision & Mission Card -->
                         <div class="col-lg-3 col-6">
                             <div class="small-box bg-warning">
                                 <div class="inner">
-                                    <h3>44</h3>
-
-                                    <p>User Registrations</p>
+                                    <h3><?php echo $visionMissionCount; ?></h3>
+                                    <p>Vision & Mission</p>
                                 </div>
                                 <div class="icon">
-                                    <i class="ion ion-person-add"></i>
+                                    <i class="fas fa-lightbulb"></i>
                                 </div>
-                                <a href="#" class="small-box-footer">More info <i
+                                <a href="vision-mission.php" class="small-box-footer">More info <i
                                         class="fas fa-arrow-circle-right"></i></a>
                             </div>
                         </div>
 
+                        <!-- Events Card -->
                         <div class="col-lg-3 col-6">
-
                             <div class="small-box bg-danger">
                                 <div class="inner">
-                                    <h3>65</h3>
-
-                                    <p>Unique Visitors</p>
+                                    <h3><?php echo $eventCount; ?></h3>
+                                    <p>Events</p>
                                 </div>
                                 <div class="icon">
-                                    <i class="ion ion-pie-graph"></i>
+                                    <i class="fas fa-calendar-alt"></i>
                                 </div>
-                                <a href="#" class="small-box-footer">More info <i
+                                <a href="event.php" class="small-box-footer">More info <i
                                         class="fas fa-arrow-circle-right"></i></a>
                             </div>
-
                         </div>
                     </div>
 
